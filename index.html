@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Rulebook (HW)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-base: #0A0A0A;
+            --bg-panel: #171717;
+            --accent-brand: #10B981;
+            --accent-success: #34D399;
+            --accent-danger: #EF4444;
+            --text-main: #F9FAFB;
+        }
+
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            overflow: hidden; 
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation; 
+        }
+
+        .font-display { font-family: 'Playfair Display', serif; letter-spacing: -0.01em; }
+        .font-code { font-family: 'Fira Code', monospace; }
+
+        #app-container {
+            max-width: 480px; margin: 0 auto; height: 100vh; height: 100dvh;
+            background-color: var(--bg-base); display: flex; flex-col; position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5); border-left: 1px solid rgba(16, 185, 129, 0.1); border-right: 1px solid rgba(16, 185, 129, 0.1);
+        }
+
+        .top-bar { padding: 20px; border-bottom: 1px solid rgba(255,255,255,0.05); background: rgba(10, 10, 10, 0.95); z-index: 10; }
+        .progress-track { width: 100%; height: 6px; background: #262626; border-radius: 3px; overflow: hidden; margin-top: 10px; }
+        .progress-fill { height: 100%; background: var(--accent-brand); width: 0%; transition: width 0.3s ease; }
+
+        #question-area { flex-grow: 1; overflow-y: auto; padding: 24px; padding-bottom: 100px; }
+
+        .option-btn {
+            width: 100%; background: var(--bg-panel); border: 1px solid rgba(255,255,255,0.08); border-radius: 8px;
+            padding: 16px 20px; text-align: left; font-size: 1.05rem; margin-bottom: 12px; color: var(--text-main);
+            transition: all 0.2s; display: flex; align-items: center; font-weight: 500;
+        }
+        .option-btn:active { transform: scale(0.98); }
+        .option-btn.correct { background: rgba(16, 185, 129, 0.15); border-color: var(--accent-success); color: var(--accent-success); }
+        .option-btn.wrong { background: rgba(239, 68, 68, 0.15); border-color: var(--accent-danger); color: #FCA5A5; }
+        
+        .option-letter {
+            width: 32px; height: 32px; border-radius: 4px; background: #262626; display: flex; align-items: center; justify-content: center;
+            font-family: 'Fira Code', monospace; font-weight: bold; margin-right: 16px; color: #9CA3AF; flex-shrink: 0;
+        }
+        .option-btn.correct .option-letter { background: var(--accent-success); color: #000; }
+        .option-btn.wrong .option-letter { background: var(--accent-danger); color: #fff; }
+
+        .slide-in { animation: slideIn 0.4s ease forwards; }
+        @keyframes slideIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+        .shake { animation: shake 0.4s cubic-bezier(.36,.07,.19,.97) both; }
+        @keyframes shake { 10%, 90% { transform: translate3d(-2px, 0, 0); } 20%, 80% { transform: translate3d(3px, 0, 0); } 30%, 50%, 70% { transform: translate3d(-4px, 0, 0); } 40%, 60% { transform: translate3d(4px, 0, 0); } }
+    </style>
+</head>
+<body>
+
+<div id="app-container" class="flex flex-col">
+    
+    <div id="start-screen" class="flex flex-col items-center justify-center h-full p-8 text-center bg-[url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCI+PHJlY3Qgd2lkdGg9IjI0IiBoZWlnaHQ9IjI0IiBmaWxsPSIjMGEwYTBhIj48L3JlY3Q+PHBhdGggZD0iTTAgMGgyNHYxSDB6bTAgMTJoMjRWMHptNiAwdjEyaC0xVjB6bTEyIDB2MTJoLTFWMHoiIGZpbGw9InJnYmEoMjU1LCAyNTUsIDI1NSwgMC4wMikiLz48L3N2Zz4=')]">
+        <div class="w-24 h-24 bg-[var(--bg-panel)] border border-gray-800 rounded-lg flex items-center justify-center mb-8 shadow-lg">
+            <i class="fas fa-gavel text-5xl text-[var(--accent-brand)]"></i>
+        </div>
+        <p class="font-code text-[var(--accent-brand)] text-xs tracking-[0.3em] mb-2 uppercase">Mobile Training</p>
+        <h1 class="font-display text-4xl font-black text-white mb-4 leading-tight">The <br>Rulebook</h1>
+        <p class="text-gray-400 text-sm mb-12 font-medium px-4">15 questions to lock in Must, Have to, Mustn't and Should.</p>
+        <button onclick="startQuiz()" class="w-full py-4 bg-[var(--accent-brand)] text-black font-inter font-bold text-lg uppercase tracking-widest rounded shadow-[0_4px_15px_rgba(16,185,129,0.3)] hover:bg-[#34D399] transition-colors">Start Session</button>
+    </div>
+
+    <div id="quiz-ui" class="hidden flex-col h-full w-full">
+        <div class="top-bar">
+            <div class="flex justify-between items-center font-code text-xs font-bold text-gray-400 uppercase tracking-widest">
+                <span id="q-counter">Q 1/15</span>
+                <span id="score-display" class="text-[var(--accent-brand)]">0 XP</span>
+            </div>
+            <div class="progress-track"><div id="progress-bar" class="progress-fill"></div></div>
+        </div>
+        <div id="question-area" class="flex flex-col justify-center"></div>
+    </div>
+
+    <div id="wrap-screen" class="hidden flex-col items-center justify-center h-full p-8 text-center relative">
+        <div class="bg-[var(--bg-panel)] border border-gray-800 w-full text-center relative z-10 p-10 rounded-lg shadow-2xl">
+            <i class="fas fa-check-circle text-6xl text-[var(--accent-success)] mb-6"></i>
+            <h2 class="font-display text-3xl font-black text-white mb-2 uppercase">Training Complete</h2>
+            <p class="font-inter text-gray-400 mb-8 text-sm">Policy enforcement mastered.</p>
+            
+            <div class="bg-[var(--bg-base)] border border-gray-800 p-4 mb-8 rounded">
+                <p class="text-[10px] font-code text-gray-500 uppercase tracking-widest mb-1">Final Score</p>
+                <p id="final-score" class="font-display font-black text-4xl text-[var(--accent-brand)]">0/15</p>
+            </div>
+            
+            <button onclick="location.reload()" class="w-full py-4 bg-transparent border border-[var(--accent-brand)] text-[var(--accent-brand)] font-inter font-bold uppercase tracking-widest hover:bg-[var(--accent-brand)] hover:text-black transition-colors rounded">Return to Dashboard</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    const quizData = [
+        // Vocab
+        { q: "If something is 'mandatory', it means...", opts: ["You can choose", "You have to do it", "You mustn't do it"], ans: 1 },
+        { q: "A 'Smart Casual' dress code usually means...", opts: ["Suit and tie", "Professional but no tie", "Gym clothes"], ans: 1 },
+        { q: "If a rule is 'flexible', it means...", opts: ["It is very strict", "You have options", "It is prohibited"], ans: 1 },
+        // Have to / Must
+        { q: "You _____ wear a badge in the building. It's the law.", opts: ["have to", "should", "don't have to"], ans: 0 },
+        { q: "He _____ finish the report today.", opts: ["have to", "has to", "must to"], ans: 1 },
+        { q: "Read: 'You must to sign here.' What's the error?", opts: ["It should be 'must sign'", "It should be 'has to sign'", "No error"], ans: 0 },
+        // Mustn't vs Don't have to (The Trap)
+        { q: "The meeting is optional. You _____ attend.", opts: ["mustn't", "should", "don't have to"], ans: 2 },
+        { q: "It is a secret! You _____ tell anyone.", opts: ["don't have to", "mustn't", "haven't to"], ans: 1 },
+        { q: "Tomorrow is a holiday. We _____ work.", opts: ["mustn't", "don't have to", "doesn't have to"], ans: 1 },
+        // Advice
+        { q: "You look tired. You _____ take a break.", opts: ["must", "have to", "should"], ans: 2 },
+        { q: "It's raining. You _____ leave without an umbrella.", opts: ["shouldn't", "don't have to", "mustn't"], ans: 0 },
+        { q: "I don't know what to do. What _____ I do?", opts: ["must", "have to", "should"], ans: 2 },
+        // Mix / Application
+        { q: "Read: 'You haven't to wear a tie.' What's the error?", opts: ["It should be 'You don't have to'", "It should be 'You mustn't'", "No error"], ans: 0 },
+        { q: "Colleague: 'Can I smoke in the office?' You:", opts: ["No, you don't have to.", "No, you mustn't.", "No, you shouldn't."], ans: 1 },
+        { q: "Colleague: 'Is the suit mandatory?' You:", opts: ["No, you mustn't wear one.", "No, you don't have to wear one.", "No, you shouldn't wear one."], ans: 1 }
+    ];
+
+    let currentQ = 0; let score = 0; let locked = false;
+
+    function startQuiz() {
+        document.getElementById('start-screen').classList.add('hidden');
+        document.getElementById('quiz-ui').classList.remove('hidden'); document.getElementById('quiz-ui').classList.add('flex');
+        loadQuestion();
+    }
+
+    function loadQuestion() {
+        locked = false; const qData = quizData[currentQ]; const pct = ((currentQ) / quizData.length) * 100;
+        
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('q-counter').innerText = `Q ${currentQ + 1}/${quizData.length}`;
+
+        let optsHtml = qData.opts.map((opt, i) => `
+            <button class="option-btn" onclick="checkAnswer(${i}, this)">
+                <div class="option-letter">${String.fromCharCode(65 + i)}</div>
+                <div class="flex-1">${opt}</div>
+            </button>
+        `).join('');
+
+        const html = `
+            <div class="slide-in w-full">
+                <p class="text-[10px] font-code text-[var(--accent-light)] uppercase tracking-[0.3em] mb-4 bg-[var(--accent-brand)]/10 inline-block px-3 py-1 rounded border border-[var(--accent-brand)]/30">A2 Check</p>
+                <h2 class="text-2xl font-bold text-white mb-8 leading-relaxed font-inter">${qData.q.replace(/_____/g, '<span class="text-[var(--accent-brand)] border-b-2 border-[var(--accent-brand)]">_____</span>')}</h2>
+                <div class="space-y-3 font-inter">${optsHtml}</div>
+            </div>
+        `;
+        document.getElementById('question-area').innerHTML = html;
+    }
+
+    function checkAnswer(idx, btn) {
+        if (locked) return; locked = true;
+        const isCorrect = (idx === quizData[currentQ].ans); const allBtns = document.querySelectorAll('.option-btn');
+        
+        if (isCorrect) {
+            btn.classList.add('correct'); score++; document.getElementById('score-display').innerText = `${score * 10} XP`;
+        } else {
+            btn.classList.add('wrong', 'shake'); allBtns[quizData[currentQ].ans].classList.add('correct');
+            navigator.vibrate && navigator.vibrate(200);
+        }
+
+        setTimeout(() => { currentQ++; if (currentQ < quizData.length) loadQuestion(); else showWrap(); }, 1200);
+    }
+
+    function showWrap() {
+        document.getElementById('quiz-ui').classList.remove('flex'); document.getElementById('quiz-ui').classList.add('hidden');
+        document.getElementById('wrap-screen').classList.remove('hidden'); document.getElementById('wrap-screen').classList.add('flex');
+        document.getElementById('progress-bar').style.width = `100%`; document.getElementById('final-score').innerText = `${score}/${quizData.length}`;
+        if(score === quizData.length) document.getElementById('final-score').classList.replace('text-[var(--accent-brand)]', 'text-[var(--accent-success)]');
+    }
+</script>
+</body>
+</html>
